@@ -113,6 +113,22 @@ dialog{border:0;padding:0;width:min(92vw,470px);background:transparent}dialog::b
       </div>
       <div class="two-cols">
         <label>
+          PDFの文字方向
+          <select id="pdfOrientation">
+            <option value="vertical">縦書き</option>
+            <option value="horizontal">横書き</option>
+          </select>
+        </label>
+        <label>
+          先頭の白紙ページ
+          <select id="pdfBlankFirstPage">
+            <option value="no">なし</option>
+            <option value="yes">あり</option>
+          </select>
+        </label>
+      </div>
+      <div class="two-cols">
+        <label>
           ページ番号
           <select id="pageNumberPosition">
             <option value="bottom-outside">下・左右</option>
@@ -165,12 +181,12 @@ function normalizeCurrentPages(){if(!currentBook)return;const text=normalizeLine
 function renderPage(){updateWritingLocation()}
 function scheduleRenderPage(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
 function scheduleRenderCaret(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
-function openNewDialog(){$("deleteWorkArea").hidden=true;dialogMode="new";$("dialogTitle").textContent="新しい作品";$("dialogSubmitButton").textContent="作成する";$("bookForm").reset();$("bookSize").value="bunko";$("charsPerLine").value=40;$("linesPerPage").value=17;$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=4;$("verticalMargin").value=11;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("bookDialog").showModal();requestAnimationFrame(()=>$("bookName").focus())}
-function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
+function openNewDialog(){$("deleteWorkArea").hidden=true;dialogMode="new";$("dialogTitle").textContent="新しい作品";$("dialogSubmitButton").textContent="作成する";$("bookForm").reset();$("bookSize").value="bunko";$("charsPerLine").value=40;$("linesPerPage").value=17;$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=4;$("verticalMargin").value=11;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfOrientation").value="vertical";$("pdfBlankFirstPage").value="no";$("bookDialog").showModal();requestAnimationFrame(()=>$("bookName").focus())}
+function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
 $("newBookButton").onclick=openNewDialog;
-function openSettings(){if(!currentBook)return;$("deleteWorkArea").hidden=false;dialogMode="edit";$("dialogTitle").textContent="設定";$("dialogSubmitButton").textContent="編集する";$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size;$("charsPerLine").value=currentBook.charsPerLine;$("linesPerPage").value=currentBook.linesPerPage;$("fontSize").value=currentBook.fontSize;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??4;$("verticalMargin").value=currentBook.verticalMargin??11;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("startPageNumber").value=currentBook.startPageNumber;$("bookDialog").showModal()};
+function openSettings(){if(!currentBook)return;$("deleteWorkArea").hidden=false;dialogMode="edit";$("dialogTitle").textContent="設定";$("dialogSubmitButton").textContent="編集する";$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size;$("charsPerLine").value=currentBook.charsPerLine;$("linesPerPage").value=currentBook.linesPerPage;$("fontSize").value=currentBook.fontSize;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??4;$("verticalMargin").value=currentBook.verticalMargin??11;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber;$("bookDialog").showModal()};
 $("settingsActionButton").onclick=openSettings;
-$("bookForm").onsubmit=e=>{e.preventDefault();if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();applyBookStyle(currentBook);updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
+$("bookForm").onsubmit=e=>{e.preventDefault();if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();applyBookStyle(currentBook);updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
 $("dialogCloseButton").onclick=()=>$("bookDialog").close();$("dialogCancelButton").onclick=()=>$("bookDialog").close();$("bookDialog").addEventListener("click",e=>{if(e.target===$("bookDialog"))$("bookDialog").close()});
 $("backButton").onclick=()=>{saveCurrentPage();showLibrary()};
 function pdfMm(v){return v*72/25.4}
@@ -238,8 +254,8 @@ function buildTextPdf(pages,b,wmm,hmm){
       });
     });
     stream+="ET\n";
-    if(numMode!=="none"){
-      const num=String(startNum+i);
+    if(numMode!=="none" && !(b.pdfBlankFirstPage==="yes"&&i===0)){
+      const num=String(startNum+i-(b.pdfBlankFirstPage==="yes"?1:0));
       const numberSize=9;
       // Horizontal encoding keeps page numbers upright and evenly spaced.
       stream+=`BT\n/F2 ${numberSize} Tf\n0 g\n`;
@@ -1258,7 +1274,7 @@ const VERTICAL_GLYPH_MAP={
   "、":"︑", "。":"︒", "「":"﹁", "」":"﹂", "『":"﹃", "』":"﹄",
   "（":"︵", "）":"︶", "［":"﹇", "］":"﹈", "｛":"︷", "｝":"︸",
   "〈":"︿", "〉":"﹀", "《":"︽", "》":"︾", "【":"︻", "】":"︼",
-  "…":"︙", "‥":"︰", "ー":"︱", "—":"︱", "―":"︱"
+  "…":"︙", "‥":"︰", "—":"︱", "―":"︱"
 };
 function verticalGlyph(ch){return VERTICAL_GLYPH_MAP[ch]||ch;}
 function keepPunctuationWithPreviousLine(lines,maxChars){
@@ -1284,7 +1300,7 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
     const end=Math.min(binary.length,offset+32768);
     for(let i=offset;i<end;i++)fontBytes[i]=binary.charCodeAt(i);
   }
-  const {PDFDocument, rgb}=window.PDFLib;
+  const {PDFDocument, rgb, degrees}=window.PDFLib;
   const pdfDoc=await PDFDocument.create();
   pdfDoc.registerFontkit(window.fontkit);
   const font=await pdfDoc.embedFont(fontBytes,{subset:false});
@@ -1309,16 +1325,32 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
     const glyphStep=fs*1.04;
     const cols=keepPunctuationWithPreviousLine(String(pageText||"").split("\n").slice(0,lpp),cpl);
     cols.forEach((line,col)=>{
-      const chars=[...String(line||"").replace(/\r/g,"")].slice(0,cpl);
+      const allChars=[...String(line||"").replace(/\r/g,"")];
+      const punctuation=/[、。，．！？：；]/;
+      // Keep a punctuation mark that was moved from the next line instead of clipping it.
+      const chars=allChars.length>cpl && punctuation.test(allChars[cpl])
+        ? allChars.slice(0,cpl+1)
+        : allChars.slice(0,cpl);
       if(!chars.length)return;
       const x=W-left-colStep*(col+.5)-fs*.5;
       chars.forEach((ch,n)=>{
         const y=H-top-fs-n*glyphStep;
-        page.drawText(verticalGlyph(ch),{x,y,font,size:fs,color:rgb(0,0,0),lineHeight:fs});
+        const smallKana=/^[っゃゅょぁぃぅぇぉゎゕゖッャュョァィゥェォヮヵヶ]$/u.test(ch);
+        if(ch==="ー"){
+          // Use the original prolonged-sound mark and rotate its glyph for vertical typesetting.
+          // The rotation anchor is placed at the center of its character cell.
+          page.drawText(ch,{x:x+fs*.5,y,font,size:fs,color:rgb(0,0,0),rotate:degrees(90)});
+        }else if(smallKana){
+          // Small kana sit slightly toward the upper-right of the vertical character cell.
+          const smallSize=fs*.68;
+          page.drawText(ch,{x:x+fs*.25,y:y+fs*.28,font,size:smallSize,color:rgb(0,0,0)});
+        }else{
+          page.drawText(verticalGlyph(ch),{x,y,font,size:fs,color:rgb(0,0,0),lineHeight:fs});
+        }
       });
     });
-    if(numMode!=="none"){
-      const num=String(startNum+i),numberSize=9;
+    if(numMode!=="none" && !(b.pdfBlankFirstPage==="yes"&&i===0)){
+      const num=String(startNum+i-(b.pdfBlankFirstPage==="yes"?1:0)),numberSize=9;
       const numberWidth=font.widthOfTextAtSize(num,numberSize);
       const nx=numMode==="bottom-center"?(W-numberWidth)/2:(isOdd?pdfMm(10):W-pdfMm(10)-numberWidth);
       page.drawText(num,{x:nx,y:pdfMm(6),font,size:numberSize,color:rgb(0,0,0)});
@@ -1326,16 +1358,79 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
   });
   return await pdfDoc.save();
 }
+function paginateHorizontalText(text,cpl,lpp){
+  const lines=[];let line="";
+  for(const ch of normalizeLineBreaks(text)){
+    if(ch==="\n"){lines.push(line);line="";continue;}
+    line+=ch;if([...line].length>=cpl){lines.push(line);line="";}
+  }
+  if(line||!lines.length)lines.push(line);
+  const out=[];for(let i=0;i<lines.length;i+=lpp)out.push(lines.slice(i,i+lpp));
+  return out.length?out:[[""]];
+}
+function buildHorizontalTextPdf(pageLines,b,wmm,hmm,blankFirst){
+  const W=pdfMm(wmm),H=pdfMm(hmm),objects=[];const obj=body=>{objects.push(body);return objects.length};
+  const fontName=b.fontFamily==="gothic"?"HeiseiKakuGo-W5":"HeiseiMin-W3";
+  const fontH=obj(`<< /Type /Font /Subtype /Type0 /BaseFont /${fontName} /Encoding /UniJIS-UTF16-H /DescendantFonts [0 0 R] >>`);
+  const desc=obj(`<< /Type /Font /Subtype /CIDFontType0 /BaseFont /${fontName} /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 6 >> /DW 1000 >>`);
+  const pages=[];const top=pdfMm(15),bottom=pdfMm(20),left=pdfMm(12),right=pdfMm(12);
+  const cpl=clamp(Number(b.charsPerLine)||40,5,60),lpp=clamp(Number(b.linesPerPage)||17,5,40);
+  const fs=Math.max(7,Math.min(22,(W-left-right)/cpl*.92,(H-top-bottom)/lpp*.88));
+  const lineStep=(H-top-bottom)/lpp, charStep=fs*1.02;
+  const all=blankFirst?[null,...pageLines]:pageLines;
+  all.forEach((lines,i)=>{
+    if(lines===null){const po=obj(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << >> >>`);pages.push(po);return;}
+    let stream="BT\n/F1 "+fs.toFixed(2)+" Tf\n0 g\n";
+    lines.slice(0,lpp).forEach((line,row)=>{[...String(line||"")].slice(0,cpl).forEach((ch,col)=>{
+      const x=left+col*charStep,y=H-top-(row+1)*lineStep;
+      stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
+    });});stream+="ET\n";
+    if((b.pageNumberPosition||"bottom-outside")!=="none"){
+      const number=String(clamp(Number(b.startPageNumber)||1,1,9999)+(i-(blankFirst?1:0)));
+      stream+=`BT /F1 9 Tf 1 0 0 1 ${(W/2-pdfMm(2)).toFixed(2)} ${pdfMm(6).toFixed(2)} Tm ${pdfUtf16Hex(number)} Tj ET\n`;
+    }
+    const co=obj(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+    const po=obj(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 ${fontH} 0 R >> >> /Contents ${co} 0 R >>`);pages.push(po);
+  });
+  const pgs=obj(`<< /Type /Pages /Kids [${pages.map(n=>`${n} 0 R`).join(" ")}] /Count ${pages.length} >>`);
+  const cat=obj(`<< /Type /Catalog /Pages ${pgs} 0 R >>`);
+  for(const n of pages)objects[n-1]=objects[n-1].replace('/Parent 0 0 R',`/Parent ${pgs} 0 R`);
+  objects[fontH-1]=objects[fontH-1].replace('/DescendantFonts [0 0 R]',`/DescendantFonts [${desc} 0 R]`);
+  let pdf="%PDF-1.4\n%----\n";const offsets=[0];for(let i=0;i<objects.length;i++){offsets[i+1]=pdf.length;pdf+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;}
+  const xref=pdf.length;pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;for(let i=1;i<offsets.length;i++)pdf+=`${String(offsets[i]).padStart(10,"0")} 00000 n \n`;pdf+=`trailer\n<< /Size ${objects.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new TextEncoder().encode(pdf);
+}
+async function buildHorizontalMinchoPdf(pageLines,b,wmm,hmm,blankFirst){
+  await ensurePdfLibraries();const binary=atob(GENEI_KOBURI_MINCHO_BASE64),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const {PDFDocument,rgb}=window.PDFLib,pdf=await PDFDocument.create();pdf.registerFontkit(window.fontkit);
+  const font=await pdf.embedFont(bytes,{subset:false}),W=pdfMm(wmm),H=pdfMm(hmm);
+  const top=pdfMm(15),bottom=pdfMm(20),left=pdfMm(12),right=pdfMm(12),cpl=clamp(Number(b.charsPerLine)||40,5,60),lpp=clamp(Number(b.linesPerPage)||17,5,40);
+  const fs=Math.max(7,Math.min(22,(W-left-right)/cpl*.92,(H-top-bottom)/lpp*.88)),lineStep=(H-top-bottom)/lpp,charStep=fs*1.02;
+  const all=blankFirst?[null,...pageLines]:pageLines;
+  all.forEach((lines,i)=>{const page=pdf.addPage([W,H]);if(lines===null)return;
+    lines.slice(0,lpp).forEach((line,row)=>[...String(line||"")].slice(0,cpl).forEach((ch,col)=>page.drawText(ch,{x:left+col*charStep,y:H-top-(row+1)*lineStep,font,size:fs,color:rgb(0,0,0)})));
+    if((b.pageNumberPosition||"bottom-outside")!=="none")page.drawText(String(clamp(Number(b.startPageNumber)||1,1,9999)+(i-(blankFirst?1:0))),{x:W/2-pdfMm(2),y:pdfMm(6),font,size:9,color:rgb(0,0,0)});
+  });return await pdf.save();
+}
 async function generatePdf(previewWindow=null){
   if(!currentBook)return;
   saveCurrentPage();
   normalizeCurrentPages();
   const d=bookDimensions(currentBook);
   let pdf;
-  if(currentBook.fontFamily==="gothic"){
-    pdf=buildTextPdf(currentBook.pages,currentBook,d.w,d.h);
+  const blankFirst=currentBook.pdfBlankFirstPage==="yes";
+  if(currentBook.pdfOrientation==="horizontal"){
+    const horizontalPages=paginateHorizontalText(combinedText(),clamp(Number(currentBook.charsPerLine)||40,5,60),clamp(Number(currentBook.linesPerPage)||17,5,40));
+    pdf=currentBook.fontFamily==="gothic"
+      ?buildHorizontalTextPdf(horizontalPages,currentBook,d.w,d.h,blankFirst)
+      :await buildHorizontalMinchoPdf(horizontalPages,currentBook,d.w,d.h,blankFirst);
   }else{
-    pdf=await buildEmbeddedMinchoPdf(currentBook.pages,currentBook,d.w,d.h);
+    const verticalPages=blankFirst?["",...currentBook.pages]:currentBook.pages;
+    const pdfBook=blankFirst?{...currentBook,pdfBlankFirstPage:"yes",startPageNumber:Number(currentBook.startPageNumber)||1,pageNumberPosition:currentBook.pageNumberPosition}:currentBook;
+    pdf=currentBook.fontFamily==="gothic"
+      ?buildTextPdf(verticalPages,pdfBook,d.w,d.h)
+      :await buildEmbeddedMinchoPdf(verticalPages,pdfBook,d.w,d.h);
   }
   const blob=new Blob([pdf],{type:"application/pdf"});
   const url=URL.createObjectURL(blob);
