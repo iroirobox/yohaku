@@ -122,7 +122,7 @@ let state={books:[],activeBookId:null},currentBook=null,currentPage=0,dialogMode
 let orientationDraftSettings={},lastPdfOrientation="vertical";
 const PRINT_DEFAULTS={
   bunko:{vertical:{charsPerLine:40,linesPerPage:17},horizontal:{charsPerLine:34,linesPerPage:26}},
-  shinsho:{vertical:{charsPerLine:48,linesPerPage:18},horizontal:{charsPerLine:36,linesPerPage:29}},
+  shinsho:{vertical:{charsPerLine:48,linesPerPage:18},horizontal:{charsPerLine:32,linesPerPage:29}},
   a5:{vertical:{charsPerLine:52,linesPerPage:24},horizontal:{charsPerLine:40,linesPerPage:34}}
 };
 function layoutDefaults(size,orientation){return (PRINT_DEFAULTS[size]||PRINT_DEFAULTS.bunko)[orientation]}
@@ -1277,7 +1277,7 @@ const VERTICAL_GLYPH_MAP={
   "、":"︑", "。":"︒", "「":"﹁", "」":"﹂", "『":"﹃", "』":"﹄",
   "（":"︵", "）":"︶", "［":"﹇", "］":"﹈", "｛":"︷", "｝":"︸",
   "〈":"︿", "〉":"﹀", "《":"︽", "》":"︾", "【":"︻", "】":"︼",
-  "…":"︙", "‥":"︰", "—":"︱", "―":"︱"
+  "…":"︙", "‥":"︰", "ー":"︱", "—":"︱", "―":"︱"
 };
 function verticalGlyph(ch){return VERTICAL_GLYPH_MAP[ch]||ch;}
 function keepPunctuationWithPreviousLine(lines,maxChars){
@@ -1312,7 +1312,7 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
   const gutter=clamp(Number(b.gutter)||4,0,40);
   const cpl=clamp(Number(b.charsPerLine)||40,5,60);
   const lpp=clamp(Number(b.linesPerPage)||17,5,40);
-  const top=pdfMm(vm),outer=pdfMm(10),inner=pdfMm(10+gutter);
+  const top=pdfMm(vm+(b.size==="bunko"?3:0)),outer=pdfMm(10),inner=pdfMm(10+gutter);
   const usableH=Math.max(20,H-top-pdfMm(Math.max(vm,20)));
   const numMode=b.pageNumberPosition||"bottom-outside";
   const startNum=clamp(Number(b.startPageNumber)||1,1,9999);
@@ -1339,11 +1339,7 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
       chars.forEach((ch,n)=>{
         const y=H-top-fs-n*glyphStep;
         const smallKana=/^[っゃゅょぁぃぅぇぉゎゕゖッャュョァィゥェォヮヵヶ]$/u.test(ch);
-        if(ch==="ー"){
-          // Use the original prolonged-sound mark and rotate its glyph for vertical typesetting.
-          // The rotation anchor is placed at the center of its character cell.
-          page.drawText(ch,{x:x+fs*.5,y,font,size:fs,color:rgb(0,0,0),rotate:degrees(90)});
-        }else if(smallKana){
+        if(smallKana){
           // Preserve the font's original small-kana glyph size; only apply a subtle
           // vertical-typesetting offset so the glyph is not made artificially tiny.
           page.drawText(ch,{x:x+fs*.08,y:y+fs*.12,font,size:fs,color:rgb(0,0,0)});
@@ -1384,10 +1380,15 @@ function buildHorizontalTextPdf(pageLines,b,wmm,hmm,blankFirst){
   all.forEach((lines,i)=>{
     if(lines===null){const po=obj(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << >> >>`);pages.push(po);return;}
     let stream="BT\n/F1 "+fs.toFixed(2)+" Tf\n0 g\n";
-    lines.slice(0,lpp).forEach((line,row)=>{[...String(line||"")].slice(0,cpl).forEach((ch,col)=>{
-      const x=left+[...String(line||"")].slice(0,col).reduce((sum,c)=>sum+(/[\x20-\x7E\uFF61-\uFF9F]/.test(c)?fs*.5:fs),0),y=H-top-(row+1)*lineStep;
-      stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
-    });});stream+="ET\n";
+    lines.slice(0,lpp).forEach((line,row)=>{
+      const chars=[...String(line||"")].slice(0,cpl);
+      const width=chars.reduce((sum,c)=>sum+(/[\x20-\x7E\uFF61-\uFF9F]/.test(c)?fs*.5:fs),0);
+      let x=Math.max(left,(W-width)/2);const y=H-top-(row+1)*lineStep;
+      chars.forEach(ch=>{
+        stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
+        x+=(/[\x20-\x7E\uFF61-\uFF9F]/.test(ch)?fs*.5:fs);
+      });
+    });stream+="ET\n";
     if((b.pageNumberPosition||"bottom-outside")!=="none"){
       const number=String(clamp(Number(b.startPageNumber)||1,1,9999)+(i-(blankFirst?1:0)));
       stream+=`BT /F1 9 Tf 1 0 0 1 ${(W/2-pdfMm(2)).toFixed(2)} ${pdfMm(6).toFixed(2)} Tm ${pdfUtf16Hex(number)} Tj ET\n`;
@@ -1419,7 +1420,9 @@ async function buildHorizontalMinchoPdf(pageLines,b,wmm,hmm,blankFirst){
       const textLine=[...String(line||"")].slice(0,cpl).join("");
       if(!textLine)return;
       const y=H-top-(row+1)*lineStep;
-      page.drawText(textLine,{x:left,y,font,size:fs,color:rgb(0,0,0),lineHeight:lineStep});
+      const lineWidth=font.widthOfTextAtSize(textLine,fs);
+      const centeredX=Math.max(left,(W-lineWidth)/2);
+      page.drawText(textLine,{x:centeredX,y,font,size:fs,color:rgb(0,0,0),lineHeight:lineStep});
     });
     if((b.pageNumberPosition||"bottom-outside")!=="none")page.drawText(String(clamp(Number(b.startPageNumber)||1,1,9999)+(i-(blankFirst?1:0))),{x:W/2-pdfMm(2),y:pdfMm(6),font,size:9,color:rgb(0,0,0)});
   });return await pdf.save();
