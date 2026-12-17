@@ -181,16 +181,16 @@ function renderPage(){updateWritingLocation()}
 function scheduleRenderPage(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
 function scheduleRenderCaret(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
 function showSettingsStep(step){const basic=step===1;$("basicSettingsStep").hidden=!basic;$("detailSettingsStep").hidden=basic;$("settingsNextButton").hidden=!basic;$("settingsBackButton").hidden=basic;$("dialogSubmitButton").hidden=basic;$("dialogTitle").textContent=basic?(dialogMode==="new"?"新しい作品":"設定"):"詳細設定";if(!basic){$("dialogSubmitButton").textContent="保存";}}
-function openNewDialog(){orientationDraftSettings={};$("deleteWorkArea").hidden=true;dialogMode="new";$("bookForm").reset();$("bookName").value="";$("bookSize").value="bunko";$("pdfOrientation").value="vertical";$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";$("pdfOutputMode").value="normal";applyPresetDefaults();showSettingsStep(1);$("bookDialog").showModal();requestAnimationFrame(()=>$ ("bookName").focus())}
-function openSettings(){if(!currentBook)return;dialogMode="edit";$("deleteWorkArea").hidden=false;$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size||"bunko";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";$("charsPerLine").value=currentBook.charsPerLine||40;$("linesPerPage").value=currentBook.linesPerPage||17;$("fontSize").value=currentBook.fontSize||16;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??6;$("verticalMargin").value=currentBook.verticalMargin??12;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber||1;$("pdfOutputMode").value=currentBook.pdfOutputMode||"normal";showSettingsStep(1);$("bookDialog").showModal()}
-function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",pdfOutputMode:$("pdfOutputMode").value||"normal",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
+function openNewDialog(){orientationDraftSettings={};$("pdfOutputMode").value="normal";$("deleteWorkArea").hidden=true;dialogMode="new";$("bookForm").reset();$("bookName").value="";$("bookSize").value="bunko";$("pdfOrientation").value="vertical";$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";applyPresetDefaults();showSettingsStep(1);$("bookDialog").showModal();requestAnimationFrame(()=>$ ("bookName").focus())}
+function openSettings(){if(!currentBook)return;$("pdfOutputMode").value=currentBook.pdfOutputMode||"normal";dialogMode="edit";$("deleteWorkArea").hidden=false;$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size||"bunko";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";$("charsPerLine").value=currentBook.charsPerLine||40;$("linesPerPage").value=currentBook.linesPerPage||17;$("fontSize").value=currentBook.fontSize||16;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??6;$("verticalMargin").value=currentBook.verticalMargin??12;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber||1;showSettingsStep(1);$("bookDialog").showModal()}
+function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfOutputMode:$("pdfOutputMode").value||"normal",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
 $("newBookButton").onclick=openNewDialog;
 $("settingsActionButton").onclick=openSettings;
 $("settingsNextButton").onclick=()=>{if(!$("bookName").reportValidity())return;showSettingsStep(2)};
 $("settingsBackButton").onclick=()=>showSettingsStep(1);
 $("bookSize").addEventListener("change",applyPresetDefaults);
 $("pdfOrientation").addEventListener("change",applyPresetDefaults);
-$("bookForm").onsubmit=e=>{e.preventDefault();if($("detailSettingsStep").hidden){showSettingsStep(2);return}if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",pdfOutputMode:$("pdfOutputMode").value||"normal",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
+$("bookForm").onsubmit=e=>{e.preventDefault();if($("detailSettingsStep").hidden){showSettingsStep(2);return}if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfOutputMode:$("pdfOutputMode").value||"normal",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
 $("dialogCloseButton").onclick=()=>$("bookDialog").close();$("dialogCancelButton").onclick=()=>$("bookDialog").close();$("bookDialog").addEventListener("click",e=>{if(e.target===$("bookDialog"))$("bookDialog").close()});
 $("backButton").onclick=()=>{saveCurrentPage();showLibrary()};
 function pdfMm(v){return v*72/25.4}
@@ -254,10 +254,10 @@ function buildTextPdf(pages,b,wmm,hmm){
       const x=W-left-pageColStep*(col+.5);
       chars.forEach((ch,n)=>{
         const y=H-top-pageFs-n*pageGlyphStep;
-        if(/[ー—―]/.test(ch)){
-          stream+=`ET\nq\n${Math.max(.65,pageFs*.065).toFixed(2)} w\n${(x+pageFs*.5).toFixed(2)} ${(y+pageFs*.12).toFixed(2)} m ${(x+pageFs*.5).toFixed(2)} ${(y+pageFs*.88).toFixed(2)} l S\nQ\nBT\n/F1 ${pageFs.toFixed(2)} Tf\n0 g\n`;
+        if(ch==="ー"){
+          stream+=`0 1 -1 0 ${(x+pageFs*.5).toFixed(2)} ${(y+pageFs*.25).toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
         }else{
-          stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(verticalGlyph(ch))} Tj\n`;
+          stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
         }
       });
     });
@@ -1308,7 +1308,7 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
     const end=Math.min(binary.length,offset+32768);
     for(let i=offset;i<end;i++)fontBytes[i]=binary.charCodeAt(i);
   }
-  const {PDFDocument, rgb}=window.PDFLib;
+  const {PDFDocument, rgb, degrees}=window.PDFLib;
   const pdfDoc=await PDFDocument.create();
   pdfDoc.registerFontkit(window.fontkit);
   const font=await pdfDoc.embedFont(fontBytes,{subset:false});
@@ -1348,12 +1348,12 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
           // Preserve the font's original small-kana glyph size; only apply a subtle
           // vertical-typesetting offset so the glyph is not made artificially tiny.
           page.drawText(ch,{x:x+fs*.08,y:y+fs*.12,font,size:fs,color:rgb(0,0,0)});
-        }else{
-          if(/[ー—―]/.test(ch)){
-          page.drawLine({start:{x:x+fs*.5,y:y+fs*.12},end:{x:x+fs*.5,y:y+fs*.88},thickness:Math.max(.65,fs*.065),color:rgb(0,0,0)});
+        }else if(ch==="ー"){
+          // Rotate the ordinary prolonged-sound mark from the same font;
+          // do not substitute the heavier vertical presentation-form bar.
+          page.drawText("ー",{x:x-fs*.02,y:y+fs*.43,font,size:fs,color:rgb(0,0,0),rotate:degrees(90)});
         }else{
           page.drawText(verticalGlyph(ch),{x,y,font,size:fs,color:rgb(0,0,0),lineHeight:fs});
-        }
         }
       });
     });
@@ -1368,21 +1368,31 @@ async function buildEmbeddedMinchoPdf(pages,b,wmm,hmm){
 }
 function paginateHorizontalText(text,cpl,lpp){
   const lines=[];let line="";
-  const noStart=/^[、。，．・：；？！)]|[」』】〕〉》］｝〗〙〛]/;
-  const noEnd=/[（「『【〔〈《［｛〘〚]$/;
-  for(const ch of normalizeLineBreaks(text)){
-    if(ch==="\n"){lines.push(line);line="";continue;}
+  const noStart=/^[、。，．・：；？！）」』】〕〉》］｝〗〙〛]/u;
+  const noEnd=/[（「『【〔〈《［｛〘〚]$/u;
+  const chars=[...normalizeLineBreaks(text)];let wrappedAtBoundary=false;
+  for(const ch of chars){
+    if(ch==="\n"){
+      if(line||!wrappedAtBoundary)lines.push(line);
+      line="";wrappedAtBoundary=false;continue;
+    }
+    wrappedAtBoundary=false;
     line+=ch;
     if([...line].length>=cpl){
-      let cut=[...line],next="";
-      while(cut.length>1&&noEnd.test(cut.at(-1))){next=cut.pop()+next;}
-      if(cut.length&&/[、。，．・：；？！）」』】〕〉》］｝]/.test(cut.at(-1))&&cut.length>1){next=cut.pop()+next;}
-      lines.push(cut.join(""));line=next;
+      let carry="";
+      while(line&&noEnd.test([...line].at(-1))){carry=[...line].at(-1)+carry;line=[...line].slice(0,-1).join("");}
+      lines.push(line);line=carry;wrappedAtBoundary=!line;
     }
   }
   if(line||!lines.length)lines.push(line);
+  // Closing punctuation must stay with the preceding line, even if that line
+  // becomes one or two glyphs longer than the nominal character count.
   for(let i=1;i<lines.length;i++){
-    while(lines[i]&&noStart.test(lines[i][0])&&lines[i-1].length<cpl){lines[i-1]+=lines[i][0];lines[i]=lines[i].slice(1);}
+    while(lines[i]&&noStart.test([...lines[i]][0])&&lines[i-1]){
+      const ch=[...lines[i]][0];
+      lines[i-1]+=ch;
+      lines[i]=[...lines[i]].slice(1).join("");
+    }
   }
   const out=[];for(let i=0;i<lines.length;i+=lpp)out.push(lines.slice(i,i+lpp));
   return out.length?out:[[""]];
@@ -1401,7 +1411,7 @@ function buildHorizontalTextPdf(pageLines,b,wmm,hmm,blankFirst){
     if(lines===null){const po=obj(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << >> >>`);pages.push(po);return;}
     let stream="BT\n/F1 "+fs.toFixed(2)+" Tf\n0 g\n";
     lines.slice(0,lpp).forEach((line,row)=>{
-      const chars=[...String(line||"")].slice(0,cpl);
+      const chars=[...String(line||"")].slice(0,cpl+3);
       const width=chars.reduce((sum,c)=>sum+(/[\x20-\x7E\uFF61-\uFF9F]/.test(c)?fs*.5:fs),0);
       let x=left;const y=H-top-(row+1)*lineStep;
       chars.forEach(ch=>{
@@ -1437,7 +1447,7 @@ async function buildHorizontalMinchoPdf(pageLines,b,wmm,hmm,blankFirst){
       // Draw each horizontal line as one text run. The embedded font then applies
       // its own glyph advances to Latin letters, half-width symbols and Japanese
       // characters instead of positioning every character on an estimated grid.
-      const textLine=[...String(line||"")].slice(0,cpl).join("");
+      const textLine=[...String(line||"")].slice(0,cpl+3).join("");
       if(!textLine)return;
       const y=H-top-(row+1)*lineStep;
       const lineWidth=font.widthOfTextAtSize(textLine,fs);
@@ -1451,35 +1461,62 @@ async function imposeBookletPdf(sourceBytes,mode,book){
   await ensurePdfLibraries();
   const {PDFDocument}=window.PDFLib;
   const source=await PDFDocument.load(sourceBytes),sourcePages=source.getPages();
-  const {w,h}=bookDimensions(book);
   const a5=mode==="a5",out=await PDFDocument.create();
   const mm=v=>v*72/25.4;
-  const pageW=a5?mm(148):mm(105),pageH=a5?mm(210):mm(148);
-  const paddedCount=Math.ceil(Math.max(1,sourcePages.length)/(a5?4:8))*(a5?4:8);
+  const pageW=mm(a5?148:105),pageH=mm(a5?210:148);
+  const pagesPerSheet=a5?4:8;
+  const paddedCount=Math.ceil(Math.max(1,sourcePages.length)/pagesPerSheet)*pagesPerSheet;
   const embedded=await out.embedPages(sourcePages);
-  // Blank slots are left empty; no crop/fold marks are drawn.
-  const rightToLeft=book.pdfOrientation!="horizontal";
-  const pairForSheet=j=>rightToLeft
-    ?({front:[paddedCount-1-2*j,2*j],back:[2*j+1,paddedCount-2-2*j]})
-    :({front:[2*j,paddedCount-1-2*j],back:[paddedCount-2-2*j,2*j+1]});
-  const drawSlot=(page,idx,x,y)=>{if(idx<0||idx>=embedded.length)return;page.drawPage(embedded[idx],{x,y,width:pageW,height:pageH});};
+  const drawSlot=(page,idx,x,y)=>{if(idx>=0&&idx<embedded.length)page.drawPage(embedded[idx],{x,y,width:pageW,height:pageH});};
+
   if(a5){
     const sheets=paddedCount/4;
     for(let i=0;i<sheets;i++){
-      const outFront=out.addPage([mm(297),mm(210)]),outBack=out.addPage([mm(297),mm(210)]),pair=pairForSheet(i);
-      drawSlot(outFront,pair.front[0],0,0);drawSlot(outFront,pair.front[1],pageW,0);
-      drawSlot(outBack,pair.back[0],0,0);drawSlot(outBack,pair.back[1],pageW,0);
+      const front=out.addPage([mm(297),mm(210)]);
+      const back=out.addPage([mm(297),mm(210)]);
+      const vertical=book.pdfOrientation!=="horizontal";
+      if(vertical){
+        drawSlot(front,paddedCount-1-2*i,0,0);
+        drawSlot(front,2*i,pageW,0);
+        drawSlot(back,2*i+1,0,0);
+        drawSlot(back,paddedCount-2-2*i,pageW,0);
+      }else{
+        drawSlot(front,2*i,0,0);
+        drawSlot(front,paddedCount-1-2*i,pageW,0);
+        drawSlot(back,paddedCount-2-2*i,0,0);
+        drawSlot(back,2*i+1,pageW,0);
+      }
     }
   }else{
-    const a4Count=paddedCount/8,halfH=mm(148.5),topY=mm(148.5);
-    for(let i=0;i<a4Count;i++){
-      const front=out.addPage([mm(210),mm(297)]),back=out.addPage([mm(210),mm(297)]);
-      const top=pairForSheet(i),bottom=pairForSheet(a4Count+i);
-      drawSlot(front,top.front[0],0,topY);drawSlot(front,top.front[1],pageW,topY);
-      drawSlot(front,bottom.front[0],0,0);drawSlot(front,bottom.front[1],pageW,0);
-      drawSlot(back,top.back[0],0,topY);drawSlot(back,top.back[1],pageW,topY);
-      drawSlot(back,bottom.back[0],0,0);drawSlot(back,bottom.back[1],pageW,0);
+    // Each A4 sheet becomes two A5 half-sheets after the entire stack is cut.
+    // The complete top-half pile is placed on the complete bottom-half pile,
+    // then the combined stack is folded. Therefore the top halves occupy the
+    // outer booklet sheets and the bottom halves occupy the inner sheets.
+    const sheetCount=paddedCount/8;
+    const pairForHalf=k=>{
+      const vertical=book.pdfOrientation!=="horizontal";
+      const front=[paddedCount-1-2*k,2*k];
+      const back=[2*k+1,paddedCount-2-2*k];
+      return vertical?{front,back}:{front:[front[1],front[0]],back:[back[1],back[0]]};
+    };
+    for(let i=0;i<sheetCount;i++){
+      const front=out.addPage([mm(210),mm(297)]);
+      const back=out.addPage([mm(210),mm(297)]);
+      const top=pairForHalf(i);
+      const bottom=pairForHalf(sheetCount+i);
+      const topY=mm(148.5);
+      // A4 front: upper half and lower half. Back is laid out in the same
+      // physical orientation; duplex edge handling is left to the printer.
+      drawSlot(front,top.front[0],0,topY);
+      drawSlot(front,top.front[1],pageW,topY);
+      drawSlot(front,bottom.front[0],0,0);
+      drawSlot(front,bottom.front[1],pageW,0);
+      drawSlot(back,top.back[0],0,topY);
+      drawSlot(back,top.back[1],pageW,topY);
+      drawSlot(back,bottom.back[0],0,0);
+      drawSlot(back,bottom.back[1],pageW,0);
     }
+
   }
   return await out.save();
 }
@@ -1548,7 +1585,7 @@ $("pdfButton").onclick=async()=>{
 };
 $("backupButton").onclick=()=>{const payload={format:"yohaku-backup",version:1,exportedAt:new Date().toISOString(),state};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=`余白_バックアップ_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $("restoreInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="yohaku-backup"||!d.state?.books)throw 0;state=d.state;await saveState();showLibrary();alert("バックアップを復元しました。")}catch{alert("このバックアップファイルは読み込めませんでした。")}e.target.value=""};
-async function init(){try{await loadState();state.books.forEach(b=>{b.gutter??=6;b.verticalMargin??=12;b.pageNumberPosition??="bottom-outside";b.charsPerLine??=40;b.linesPerPage??=17;b.fontFamily??="mincho";b.fontSize??=16;b.lineGap??=1.8;b.startPageNumber??=1;b.pdfOutputMode??="normal";b.pages=Array.isArray(b.pages)&&b.pages.length?b.pages.map(normalizeLineBreaks):[""];b.text=typeof b.text==="string"?normalizeLineBreaks(b.text):normalizeLineBreaks(b.pages.join("\n"))});showLibrary()}catch(e){console.error(e);alert("保存領域を初期化できませんでした。")}}
+async function init(){try{await loadState();state.books.forEach(b=>{b.gutter??=6;b.verticalMargin??=12;b.pageNumberPosition??="bottom-outside";b.charsPerLine??=40;b.linesPerPage??=17;b.fontFamily??="mincho";b.fontSize??=16;b.lineGap??=1.8;b.startPageNumber??=1;b.pages=Array.isArray(b.pages)&&b.pages.length?b.pages.map(normalizeLineBreaks):[""];b.text=typeof b.text==="string"?normalizeLineBreaks(b.text):normalizeLineBreaks(b.pages.join("\n"))});showLibrary()}catch(e){console.error(e);alert("保存領域を初期化できませんでした。")}}
 init();
 </script>
 </html>
