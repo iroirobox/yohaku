@@ -111,7 +111,7 @@ dialog{border:0;padding:0;width:min(92vw,470px);background:transparent}dialog::b
         <button class="secondary-button" type="button" id="dialogCancelButton">キャンセル</button>
         <button class="secondary-button" type="button" id="settingsBackButton" hidden>戻る</button>
         <button class="primary-button" type="button" id="settingsNextButton">詳細設定へ</button>
-        <button class="primary-button" id="dialogSubmitButton" value="default" hidden>カスタムとして保存</button>
+        <button class="primary-button" id="dialogSubmitButton" value="default" hidden>保存</button>
       </div>
     </form>
   </dialog>
@@ -121,9 +121,9 @@ const DB_NAME="YohakuCreativeDB",DB_VERSION=1,STORE="app",STATE_KEY="state";
 let state={books:[],activeBookId:null},currentBook=null,currentPage=0,dialogMode="new",saveTimer=null,inputUiTimer=null,renderFrame=0,composing=false;
 let orientationDraftSettings={},lastPdfOrientation="vertical";
 const PRINT_DEFAULTS={
-  bunko:{vertical:{charsPerLine:40,linesPerPage:17},horizontal:{charsPerLine:30,linesPerPage:24}},
-  shinsho:{vertical:{charsPerLine:48,linesPerPage:18},horizontal:{charsPerLine:32,linesPerPage:27}},
-  a5:{vertical:{charsPerLine:52,linesPerPage:24},horizontal:{charsPerLine:40,linesPerPage:32}}
+  bunko:{vertical:{charsPerLine:40,linesPerPage:17},horizontal:{charsPerLine:34,linesPerPage:26}},
+  shinsho:{vertical:{charsPerLine:48,linesPerPage:18},horizontal:{charsPerLine:36,linesPerPage:29}},
+  a5:{vertical:{charsPerLine:52,linesPerPage:24},horizontal:{charsPerLine:40,linesPerPage:34}}
 };
 function layoutDefaults(size,orientation){return (PRINT_DEFAULTS[size]||PRINT_DEFAULTS.bunko)[orientation]}
 function applyPresetDefaults(){const v=layoutDefaults($("bookSize").value,$("pdfOrientation").value);$("charsPerLine").value=v.charsPerLine;$("linesPerPage").value=v.linesPerPage;$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";$("linesPerPageLabel").firstChild.textContent=$("pdfOrientation").value==="vertical"?"1ページの行数（縦の列数）":"1ページの行数";}
@@ -179,7 +179,7 @@ function normalizeCurrentPages(){if(!currentBook)return;const text=normalizeLine
 function renderPage(){updateWritingLocation()}
 function scheduleRenderPage(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
 function scheduleRenderCaret(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
-function showSettingsStep(step){const basic=step===1;$("basicSettingsStep").hidden=!basic;$("detailSettingsStep").hidden=basic;$("settingsNextButton").hidden=!basic;$("settingsBackButton").hidden=basic;$("dialogSubmitButton").hidden=basic;$("dialogTitle").textContent=basic?(dialogMode==="new"?"新しい作品":"設定"):"詳細設定";if(!basic){$("dialogSubmitButton").textContent=dialogMode==="new"?"この設定で作成":"カスタムとして保存";}}
+function showSettingsStep(step){const basic=step===1;$("basicSettingsStep").hidden=!basic;$("detailSettingsStep").hidden=basic;$("settingsNextButton").hidden=!basic;$("settingsBackButton").hidden=basic;$("dialogSubmitButton").hidden=basic;$("dialogTitle").textContent=basic?(dialogMode==="new"?"新しい作品":"設定"):"詳細設定";if(!basic){$("dialogSubmitButton").textContent="保存";}}
 function openNewDialog(){orientationDraftSettings={};$("deleteWorkArea").hidden=true;dialogMode="new";$("bookForm").reset();$("bookName").value="";$("bookSize").value="bunko";$("pdfOrientation").value="vertical";$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";applyPresetDefaults();showSettingsStep(1);$("bookDialog").showModal();requestAnimationFrame(()=>$ ("bookName").focus())}
 function openSettings(){if(!currentBook)return;dialogMode="edit";$("deleteWorkArea").hidden=false;$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size||"bunko";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";$("charsPerLine").value=currentBook.charsPerLine||40;$("linesPerPage").value=currentBook.linesPerPage||17;$("fontSize").value=currentBook.fontSize||16;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??6;$("verticalMargin").value=currentBook.verticalMargin??12;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber||1;showSettingsStep(1);$("bookDialog").showModal()}
 function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
@@ -1385,7 +1385,7 @@ function buildHorizontalTextPdf(pageLines,b,wmm,hmm,blankFirst){
     if(lines===null){const po=obj(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << >> >>`);pages.push(po);return;}
     let stream="BT\n/F1 "+fs.toFixed(2)+" Tf\n0 g\n";
     lines.slice(0,lpp).forEach((line,row)=>{[...String(line||"")].slice(0,cpl).forEach((ch,col)=>{
-      const x=left+col*charStep,y=H-top-(row+1)*lineStep;
+      const x=left+[...String(line||"")].slice(0,col).reduce((sum,c)=>sum+(/[\x20-\x7E\uFF61-\uFF9F]/.test(c)?fs*.5:fs),0),y=H-top-(row+1)*lineStep;
       stream+=`1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm ${pdfUtf16Hex(ch)} Tj\n`;
     });});stream+="ET\n";
     if((b.pageNumberPosition||"bottom-outside")!=="none"){
@@ -1412,7 +1412,15 @@ async function buildHorizontalMinchoPdf(pageLines,b,wmm,hmm,blankFirst){
   const fs=Math.max(7,Math.min(22,(W-left-right)/cpl*.92,(H-top-bottom)/lpp*.88)),lineStep=(H-top-bottom)/lpp,charStep=fs*1.02;
   const all=blankFirst?[null,...pageLines]:pageLines;
   all.forEach((lines,i)=>{const page=pdf.addPage([W,H]);if(lines===null)return;
-    lines.slice(0,lpp).forEach((line,row)=>[...String(line||"")].slice(0,cpl).forEach((ch,col)=>page.drawText(ch,{x:left+col*charStep,y:H-top-(row+1)*lineStep,font,size:fs,color:rgb(0,0,0)})));
+    lines.slice(0,lpp).forEach((line,row)=>{
+      // Draw each horizontal line as one text run. The embedded font then applies
+      // its own glyph advances to Latin letters, half-width symbols and Japanese
+      // characters instead of positioning every character on an estimated grid.
+      const textLine=[...String(line||"")].slice(0,cpl).join("");
+      if(!textLine)return;
+      const y=H-top-(row+1)*lineStep;
+      page.drawText(textLine,{x:left,y,font,size:fs,color:rgb(0,0,0),lineHeight:lineStep});
+    });
     if((b.pageNumberPosition||"bottom-outside")!=="none")page.drawText(String(clamp(Number(b.startPageNumber)||1,1,9999)+(i-(blankFirst?1:0))),{x:W/2-pdfMm(2),y:pdfMm(6),font,size:9,color:rgb(0,0,0)});
   });return await pdf.save();
 }
