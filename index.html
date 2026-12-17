@@ -62,90 +62,56 @@ dialog{border:0;padding:0;width:min(92vw,470px);background:transparent}dialog::b
       <button class="dialog-close" type="button" id="dialogCloseButton" aria-label="閉じる">×</button>
       <p class="eyebrow">SETTINGS</p>
       <h2 id="dialogTitle">新しい作品</h2>
-      <label>
-        作品名
-        <input id="bookName" maxlength="120" required placeholder="例：夜の向こう側">
-      </label>
-      <label>
-        本のサイズ
-        <select id="bookSize">
-          <option value="bunko">文庫サイズ</option>
-          <option value="shinsho">新書サイズ</option>
-          <option value="a5">A5サイズ</option>
-        </select>
-      </label>
-      <div class="two-cols">
+      <section id="basicSettingsStep">
         <label>
-          1行の文字数（縦書き）
-          <input id="charsPerLine" type="number" min="5" max="60" value="40">
+          作品名
+          <input id="bookName" maxlength="120" required placeholder="例：夜の向こう側">
         </label>
         <label>
-          1ページの行数（縦の列数）
-          <input id="linesPerPage" type="number" min="5" max="40" value="17">
-        </label>
-      </div>
-      <div class="two-cols">
-        <label>
-          フォント
-          <select id="fontFamily">
-            <option value="mincho">明朝体</option>
-            <option value="gothic">ゴシック体</option>
+          本のサイズ
+          <select id="bookSize">
+            <option value="bunko">文庫サイズ</option>
+            <option value="shinsho">新書サイズ</option>
+            <option value="a5">A5サイズ</option>
           </select>
         </label>
         <label>
-          文字サイズ
-          <input id="fontSize" type="number" min="8" max="36" value="16">
-        </label>
-        <label>
-          行間
-          <input id="lineGap" type="number" min="1" max="3" step="0.1" value="1.8">
-        </label>
-      </div>
-      <div class="two-cols">
-        <label>
-          ノド側の余白
-          <input id="gutter" type="number" min="0" max="40" value="4">
-        </label>
-        <label>
-          版面の上下余白
-          <input id="verticalMargin" type="number" min="5" max="25" value="11">
-        </label>
-      </div>
-      <div class="two-cols">
-        <label>
-          PDFの文字方向
+          文字方向
           <select id="pdfOrientation">
             <option value="vertical">縦書き</option>
             <option value="horizontal">横書き</option>
           </select>
         </label>
-        <label>
-          先頭の白紙ページ
-          <select id="pdfBlankFirstPage">
-            <option value="no">なし</option>
-            <option value="yes">あり</option>
-          </select>
-        </label>
-      </div>
-      <div class="two-cols">
-        <label>
-          ページ番号
-          <select id="pageNumberPosition">
-            <option value="bottom-outside">下・左右</option>
-            <option value="bottom-center">下・中央</option>
-          </select>
-        </label>
-        <label>
-          開始ページ番号
-          <input id="startPageNumber" type="number" min="1" max="9999" value="1">
-        </label>
-      </div>
+      </section>
+      <section id="detailSettingsStep" hidden>
+        <p id="settingsPresetNote" class="save-note">選んだ本のサイズと文字方向に合わせた初期設定です。</p>
+        <div class="two-cols">
+          <label>1行の文字数<input id="charsPerLine" type="number" min="5" max="60" value="40"></label>
+          <label id="linesPerPageLabel">1ページの行数<input id="linesPerPage" type="number" min="5" max="40" value="17"></label>
+        </div>
+        <div class="two-cols">
+          <label>フォント<select id="fontFamily"><option value="mincho">明朝体</option><option value="gothic">ゴシック体</option></select></label>
+          <label>文字サイズ<input id="fontSize" type="number" min="8" max="36" value="16"></label>
+        </div>
+        <label>行間<input id="lineGap" type="number" min="1" max="3" step="0.1" value="1.8"></label>
+        <div class="two-cols">
+          <label>ノド側の余白<input id="gutter" type="number" min="0" max="40" value="6"></label>
+          <label>版面の上下余白<input id="verticalMargin" type="number" min="5" max="25" value="12"></label>
+        </div>
+        <div class="two-cols">
+          <label>先頭の白紙ページ<select id="pdfBlankFirstPage"><option value="no">なし</option><option value="yes">あり</option></select></label>
+          <label>ページ番号<select id="pageNumberPosition"><option value="bottom-outside">下・左右</option><option value="bottom-center">下・中央</option></select></label>
+        </div>
+        <label>開始ページ番号<input id="startPageNumber" type="number" min="1" max="9999" value="1"></label>
+      </section>
       <div id="deleteWorkArea" hidden style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line);">
         <button class="delete-book" type="button" id="deleteWorkButton">この作品を削除する</button>
       </div>
       <div class="dialog-actions">
         <button class="secondary-button" type="button" id="dialogCancelButton">キャンセル</button>
-        <button class="primary-button" id="dialogSubmitButton" value="default">作成する</button>
+        <button class="secondary-button" type="button" id="settingsBackButton" hidden>戻る</button>
+        <button class="primary-button" type="button" id="settingsNextButton">詳細設定へ</button>
+        <button class="primary-button" id="dialogSubmitButton" value="default" hidden>カスタムとして保存</button>
       </div>
     </form>
   </dialog>
@@ -154,7 +120,13 @@ dialog{border:0;padding:0;width:min(92vw,470px);background:transparent}dialog::b
 const DB_NAME="YohakuCreativeDB",DB_VERSION=1,STORE="app",STATE_KEY="state";
 let state={books:[],activeBookId:null},currentBook=null,currentPage=0,dialogMode="new",saveTimer=null,inputUiTimer=null,renderFrame=0,composing=false;
 let orientationDraftSettings={},lastPdfOrientation="vertical";
-const ORIENTATION_DEFAULTS={vertical:{charsPerLine:40,linesPerPage:17},horizontal:{charsPerLine:40,linesPerPage:22}};
+const PRINT_DEFAULTS={
+  bunko:{vertical:{charsPerLine:40,linesPerPage:17},horizontal:{charsPerLine:30,linesPerPage:24}},
+  shinsho:{vertical:{charsPerLine:48,linesPerPage:18},horizontal:{charsPerLine:32,linesPerPage:27}},
+  a5:{vertical:{charsPerLine:52,linesPerPage:24},horizontal:{charsPerLine:40,linesPerPage:32}}
+};
+function layoutDefaults(size,orientation){return (PRINT_DEFAULTS[size]||PRINT_DEFAULTS.bunko)[orientation]}
+function applyPresetDefaults(){const v=layoutDefaults($("bookSize").value,$("pdfOrientation").value);$("charsPerLine").value=v.charsPerLine;$("linesPerPage").value=v.linesPerPage;$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";$("linesPerPageLabel").firstChild.textContent=$("pdfOrientation").value==="vertical"?"1ページの行数（縦の列数）":"1ページの行数";}
 function seedOrientationSettings(book){
   const saved=book&&book.pdfLayoutSettings&&typeof book.pdfLayoutSettings==="object"?book.pdfLayoutSettings:{};
   const active=book&&book.pdfOrientation==="horizontal"?"horizontal":"vertical";
@@ -207,12 +179,17 @@ function normalizeCurrentPages(){if(!currentBook)return;const text=normalizeLine
 function renderPage(){updateWritingLocation()}
 function scheduleRenderPage(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
 function scheduleRenderCaret(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(updateWritingLocation)}
-function openNewDialog(){orientationDraftSettings=seedOrientationSettings(null);$("deleteWorkArea").hidden=true;dialogMode="new";$("dialogTitle").textContent="新しい作品";$("dialogSubmitButton").textContent="作成する";$("bookForm").reset();$("bookSize").value="bunko";$("charsPerLine").value=40;$("linesPerPage").value=17;$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=4;$("verticalMargin").value=11;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfOrientation").value="vertical";lastPdfOrientation="vertical";$("pdfBlankFirstPage").value="no";switchPdfOrientation();$("bookDialog").showModal();requestAnimationFrame(()=>$("bookName").focus())}
-function createBookFromForm(){rememberActiveOrientation();const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfLayoutSettings:{...orientationDraftSettings},pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
+function showSettingsStep(step){const basic=step===1;$("basicSettingsStep").hidden=!basic;$("detailSettingsStep").hidden=basic;$("settingsNextButton").hidden=!basic;$("settingsBackButton").hidden=basic;$("dialogSubmitButton").hidden=basic;$("dialogTitle").textContent=basic?(dialogMode==="new"?"新しい作品":"設定"):"詳細設定";if(!basic){$("dialogSubmitButton").textContent=dialogMode==="new"?"この設定で作成":"カスタムとして保存";}}
+function openNewDialog(){orientationDraftSettings={};$("deleteWorkArea").hidden=true;dialogMode="new";$("bookForm").reset();$("bookName").value="";$("bookSize").value="bunko";$("pdfOrientation").value="vertical";$("fontSize").value=16;$("fontFamily").value="mincho";$("lineGap").value=1.8;$("gutter").value=6;$("verticalMargin").value=12;$("pageNumberPosition").value="bottom-outside";$("startPageNumber").value=1;$("pdfBlankFirstPage").value="no";applyPresetDefaults();showSettingsStep(1);$("bookDialog").showModal();requestAnimationFrame(()=>$ ("bookName").focus())}
+function openSettings(){if(!currentBook)return;dialogMode="edit";$("deleteWorkArea").hidden=false;$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size||"bunko";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";$("charsPerLine").value=currentBook.charsPerLine||40;$("linesPerPage").value=currentBook.linesPerPage||17;$("fontSize").value=currentBook.fontSize||16;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??6;$("verticalMargin").value=currentBook.verticalMargin??12;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber||1;showSettingsStep(1);$("bookDialog").showModal()}
+function createBookFromForm(){const b={id:uid(),name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",text:"",pages:[""],updatedAt:Date.now()};state.books.push(b);void saveState();$("bookDialog").close();showEditor(b)}
 $("newBookButton").onclick=openNewDialog;
-function openSettings(){if(!currentBook)return;orientationDraftSettings=seedOrientationSettings(currentBook);$("deleteWorkArea").hidden=false;dialogMode="edit";$("dialogTitle").textContent="設定";$("dialogSubmitButton").textContent="編集する";$("bookName").value=currentBook.name;$("bookSize").value=currentBook.size;$("charsPerLine").value=currentBook.charsPerLine;$("linesPerPage").value=currentBook.linesPerPage;$("fontSize").value=currentBook.fontSize;$("fontFamily").value=currentBook.fontFamily||"mincho";$("lineGap").value=currentBook.lineGap||1.8;$("gutter").value=currentBook.gutter??4;$("verticalMargin").value=currentBook.verticalMargin??11;$("pageNumberPosition").value=currentBook.pageNumberPosition||"bottom-outside";$("pdfOrientation").value=currentBook.pdfOrientation||"vertical";lastPdfOrientation=$("pdfOrientation").value;$("pdfBlankFirstPage").value=currentBook.pdfBlankFirstPage||"no";$("startPageNumber").value=currentBook.startPageNumber;const activeLayout=orientationDraftSettings[$("pdfOrientation").value];$("charsPerLine").value=activeLayout.charsPerLine;$("linesPerPage").value=activeLayout.linesPerPage;switchPdfOrientation();$("bookDialog").showModal()};
-$("settingsActionButton").onclick=openSettings;$("pdfOrientation").addEventListener("change",switchPdfOrientation);
-$("bookForm").onsubmit=e=>{e.preventDefault();rememberActiveOrientation();if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||4,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||11,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfLayoutSettings:{...orientationDraftSettings,[($("pdfOrientation").value==="horizontal"?"horizontal":"vertical")]:{charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40)}},pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();applyBookStyle(currentBook);updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
+$("settingsActionButton").onclick=openSettings;
+$("settingsNextButton").onclick=()=>{if(!$("bookName").reportValidity())return;showSettingsStep(2)};
+$("settingsBackButton").onclick=()=>showSettingsStep(1);
+$("bookSize").addEventListener("change",applyPresetDefaults);
+$("pdfOrientation").addEventListener("change",applyPresetDefaults);
+$("bookForm").onsubmit=e=>{e.preventDefault();if($("detailSettingsStep").hidden){showSettingsStep(2);return}if(dialogMode==="edit"&&currentBook){Object.assign(currentBook,{name:$("bookName").value.trim()||"無題",size:$("bookSize").value,charsPerLine:clamp(Number($("charsPerLine").value)||40,5,60),linesPerPage:clamp(Number($("linesPerPage").value)||17,5,40),fontFamily:$("fontFamily").value||"mincho",fontSize:clamp(Number($("fontSize").value)||16,8,36),lineGap:clamp(Number($("lineGap").value)||1.8,1,3),gutter:clamp(Number($("gutter").value)||6,0,40),verticalMargin:clamp(Number($("verticalMargin").value)||12,5,25),pageNumberPosition:$("pageNumberPosition").value||"bottom-outside",pdfOrientation:$("pdfOrientation").value||"vertical",pdfBlankFirstPage:$("pdfBlankFirstPage").value||"no",startPageNumber:clamp(Number($("startPageNumber").value)||1,1,9999),settingsType:"custom",updatedAt:Date.now()});applyBookStyle(currentBook);$("editorTitle").textContent=currentBook.name;normalizeCurrentPages();updateWritingLocation();void saveState();$("bookDialog").close()}else createBookFromForm()};
 $("dialogCloseButton").onclick=()=>$("bookDialog").close();$("dialogCancelButton").onclick=()=>$("bookDialog").close();$("bookDialog").addEventListener("click",e=>{if(e.target===$("bookDialog"))$("bookDialog").close()});
 $("backButton").onclick=()=>{saveCurrentPage();showLibrary()};
 function pdfMm(v){return v*72/25.4}
@@ -1502,7 +1479,7 @@ $("pdfButton").onclick=async()=>{
 };
 $("backupButton").onclick=()=>{const payload={format:"yohaku-backup",version:1,exportedAt:new Date().toISOString(),state};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=`余白_バックアップ_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $("restoreInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="yohaku-backup"||!d.state?.books)throw 0;state=d.state;await saveState();showLibrary();alert("バックアップを復元しました。")}catch{alert("このバックアップファイルは読み込めませんでした。")}e.target.value=""};
-async function init(){try{await loadState();state.books.forEach(b=>{b.gutter??=4;b.verticalMargin??=11;b.pageNumberPosition??="bottom-outside";b.charsPerLine??=40;b.linesPerPage??=17;b.fontFamily??="mincho";b.fontSize??=16;b.lineGap??=1.8;b.startPageNumber??=1;b.pages=Array.isArray(b.pages)&&b.pages.length?b.pages.map(normalizeLineBreaks):[""];b.text=typeof b.text==="string"?normalizeLineBreaks(b.text):normalizeLineBreaks(b.pages.join("\n"))});showLibrary()}catch(e){console.error(e);alert("保存領域を初期化できませんでした。")}}
+async function init(){try{await loadState();state.books.forEach(b=>{b.gutter??=6;b.verticalMargin??=12;b.pageNumberPosition??="bottom-outside";b.charsPerLine??=40;b.linesPerPage??=17;b.fontFamily??="mincho";b.fontSize??=16;b.lineGap??=1.8;b.startPageNumber??=1;b.pages=Array.isArray(b.pages)&&b.pages.length?b.pages.map(normalizeLineBreaks):[""];b.text=typeof b.text==="string"?normalizeLineBreaks(b.text):normalizeLineBreaks(b.pages.join("\n"))});showLibrary()}catch(e){console.error(e);alert("保存領域を初期化できませんでした。")}}
 init();
 </script>
 </html>
